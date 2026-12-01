@@ -39,6 +39,8 @@ Base URL: `http://localhost:8080/api/employees`
 | `PUT` | `/api/employees/{id}` | Update an employee |
 | `DELETE` | `/api/employees/{id}` | Delete an employee |
 
+The API uses request and response DTOs, so JPA entities are not exposed. Send only editable employee fields in create/update requests; the API assigns the ID and creation timestamp.
+
 Example request body for `POST` or `PUT`:
 
 ```json
@@ -51,6 +53,42 @@ Example request body for `POST` or `PUT`:
 ```
 
 The API returns `404 Not Found` when an employee ID does not exist. The email field must be unique in the database.
+
+### Pagination and sorting
+
+`GET /api/employees` is paginated and supports these query parameters:
+
+| Parameter | Default | Description |
+|---|---|---|
+| `page` | `0` | Zero-based page number |
+| `size` | `20` | Number of employees per page (1-100) |
+| `sortBy` | `id` | Sort field: `id`, `name`, `email`, `department`, `salary`, or `createdAt` |
+| `direction` | `asc` | Sort direction: `asc` or `desc` |
+
+For example, `GET /api/employees?page=0&size=10&sortBy=name&direction=asc` returns:
+
+```json
+{
+  "content": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "email": "john@example.com",
+      "department": "Engineering",
+      "salary": 50000.00,
+      "createdAt": "2026-12-01T10:30:00"
+    }
+  ],
+  "page": 0,
+  "size": 10,
+  "totalElements": 1,
+  "totalPages": 1,
+  "sortBy": "name",
+  "direction": "asc"
+}
+```
+
+Invalid pagination and sorting parameters return `400 Bad Request` with an `error` message.
 
 ### Request validation
 
