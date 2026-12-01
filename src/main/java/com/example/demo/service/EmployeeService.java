@@ -8,8 +8,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class EmployeeService {
 
@@ -23,12 +21,6 @@ public class EmployeeService {
         Employee employee = new Employee();
         copyRequest(request, employee);
         return toResponse(repository.save(employee));
-    }
-
-    public List<EmployeeResponse> findAll() {
-        return repository.findAll().stream()
-                .map(this::toResponse)
-                .toList();
     }
 
     public Page<EmployeeResponse> findAll(Pageable pageable) {

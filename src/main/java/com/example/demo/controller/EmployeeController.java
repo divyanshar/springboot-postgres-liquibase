@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Locale;
-import java.util.Set;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -21,8 +21,8 @@ public class EmployeeController {
 
     private static final int DEFAULT_PAGE_SIZE = 20;
     private static final int MAX_PAGE_SIZE = 100;
-    private static final Set<String> SORT_FIELDS =
-            Set.of("id", "name", "email", "department", "salary", "createdAt");
+    private static final List<String> SORT_FIELDS =
+            List.of("id", "name", "email", "department", "salary", "createdAt");
 
     private final EmployeeService service;
 

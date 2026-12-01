@@ -114,4 +114,18 @@ class EmployeeControllerValidationTest {
 
         verifyNoInteractions(employeeService);
     }
+
+    @Test
+    void listRejectsInvalidPageAndSortField() throws Exception {
+        mockMvc.perform(get("/api/employees").param("page", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("page must be zero or greater"));
+
+        mockMvc.perform(get("/api/employees").param("sortBy", "unknown"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(
+                        "sortBy must be one of id, name, email, department, salary, createdAt"));
+
+        verifyNoInteractions(employeeService);
+    }
 }
