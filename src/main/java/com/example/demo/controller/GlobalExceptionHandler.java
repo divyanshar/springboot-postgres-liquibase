@@ -1,0 +1,17 @@
+package com.example.demo.controller;
+
+import com.example.demo.service.EmployeeNotFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(EmployeeNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleNotFound(EmployeeNotFoundException exception) {
+        return Map.of("error", exception.getMessage());
+    }
+}
