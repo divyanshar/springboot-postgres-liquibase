@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-employee-check-constraints
+      author: developer
+      changes:
+        - addCheckConstraint:
+            constraintName: chk_employee_name_not_blank
+            tableName: employee
+            checkConstraint: "length(trim(name)) > 0"
+        - addCheckConstraint:
+            constraintName: chk_employee_email_not_blank
+            tableName: employee
+            checkConstraint: "length(trim(email)) > 0"
+        - addCheckConstraint:
+            constraintName: chk_employee_salary_nonnegative
+            tableName: employee
+            checkConstraint: "salary >= 0"

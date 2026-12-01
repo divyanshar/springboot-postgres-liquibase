@@ -1,3 +1,7 @@
 databaseChangeLog:
   - include:
       file: db/changelog/changes/001-create-employee-table.yaml
+  - include:
+      file: db/changelog/changes/002-add-employee-check-constraints.yaml
+  - include:
+      file: db/changelog/changes/003-add-employee-query-indexes.yaml

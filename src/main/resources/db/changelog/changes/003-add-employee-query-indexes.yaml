@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-employee-query-indexes
+      author: developer
+      changes:
+        - createIndex:
+            indexName: idx_employee_department
+            tableName: employee
+            columns:
+              - column:
+                  name: department
+        - createIndex:
+            indexName: idx_employee_created_at
+            tableName: employee
+            columns:
+              - column:
+                  name: created_at
