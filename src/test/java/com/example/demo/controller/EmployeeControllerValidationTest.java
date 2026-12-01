@@ -7,14 +7,22 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -69,5 +77,41 @@ class EmployeeControllerValidationTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("John Doe"))
                 .andExpect(jsonPath("$.createdAt").exists());
+    }
+
+    @Test
+    void listReturnsPageAndPassesSortingToService() throws Exception {
+        EmployeeResponse employee = new EmployeeResponse(
+                7L, "John Doe", "john@example.com", "Engineering",
+                new BigDecimal("50000.00"), LocalDateTime.now());
+        when(employeeService.findAll(any(Pageable.class))).thenReturn(
+                new PageImpl<>(List.of(employee),
+                        PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "name")), 5));
+
+        mockMvc.perform(get("/api/employees")
+                        .param("page", "1")
+                        .param("size", "2")
+                        .param("sortBy", "name")
+                        .param("direction", "desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(7))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(5))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.sortBy").value("name"))
+                .andExpect(jsonPath("$.direction").value("desc"));
+
+        verify(employeeService).findAll(eq(
+                PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "name"))));
+    }
+
+    @Test
+    void listRejectsPageSizeAboveMaximum() throws Exception {
+        mockMvc.perform(get("/api/employees").param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("size must be between 1 and 100"));
+
+        verifyNoInteractions(employeeService);
     }
 }
