@@ -52,6 +52,33 @@ Example request body for `POST` or `PUT`:
 
 The API returns `404 Not Found` when an employee ID does not exist. The email field must be unique in the database.
 
+### Request validation
+
+Create and update requests are validated before they reach the service:
+
+- `name` and `email` are required and cannot be blank.
+- `email` must be a valid email address.
+- `name`, `email`, and `department` must fit their database column lengths.
+- `salary` must be zero or greater and have at most 10 integer digits and 2 decimal places.
+
+Invalid requests return `400 Bad Request` with a field-keyed error object:
+
+```json
+{
+  "error": "Validation failed",
+  "fields": {
+    "email": "must be a well-formed email address",
+    "salary": "must be greater than or equal to 0"
+  }
+}
+```
+
 ## Liquibase changes
 
-`src/main/resources/db/changelog/db.changelog-master.yaml` is the master changelog and includes the employee table changeset. For future schema changes, add a new changeset under `src/main/resources/db/changelog/changes/` and include it in the master changelog; do not edit changesets that have already been applied.
+`src/main/resources/db/changelog/db.changelog-master.yaml` includes these ordered changesets:
+
+1. `001-create-employee-table.yaml` creates the employee table.
+2. `002-add-employee-check-constraints.yaml` adds database checks for nonblank names/emails and nonnegative salaries.
+3. `003-add-employee-query-indexes.yaml` adds indexes for department and creation-date queries.
+
+Liquibase applies any unapplied changesets at application startup. For future schema changes, add a new changeset under `src/main/resources/db/changelog/changes/` and include it in the master changelog; do not edit changesets that have already been applied. The web-layer validation test can be run with `mvn test`.
