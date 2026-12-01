@@ -4,6 +4,8 @@ import com.example.demo.dto.EmployeeRequest;
 import com.example.demo.dto.EmployeeResponse;
 import com.example.demo.entity.Employee;
 import com.example.demo.repository.EmployeeRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,6 +29,10 @@ public class EmployeeService {
         return repository.findAll().stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    public Page<EmployeeResponse> findAll(Pageable pageable) {
+        return repository.findAll(pageable).map(this::toResponse);
     }
 
     public EmployeeResponse findById(Long id) {
