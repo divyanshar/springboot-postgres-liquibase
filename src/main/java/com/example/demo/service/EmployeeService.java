@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.EmployeeRequest;
+import com.example.demo.dto.EmployeeResponse;
 import com.example.demo.entity.Employee;
 import com.example.demo.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
@@ -15,29 +17,50 @@ public class EmployeeService {
         this.repository = repository;
     }
 
-    public Employee save(Employee employee) {
-        return repository.save(employee);
+    public EmployeeResponse save(EmployeeRequest request) {
+        Employee employee = new Employee();
+        copyRequest(request, employee);
+        return toResponse(repository.save(employee));
     }
 
-    public List<Employee> findAll() {
-        return repository.findAll();
+    public List<EmployeeResponse> findAll() {
+        return repository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Employee findById(Long id) {
+    public EmployeeResponse findById(Long id) {
         return repository.findById(id)
+                .map(this::toResponse)
                 .orElseThrow(() -> new EmployeeNotFoundException(id));
     }
 
-    public Employee update(Long id, Employee employee) {
-        Employee existing = findById(id);
-        existing.setName(employee.getName());
-        existing.setEmail(employee.getEmail());
-        existing.setDepartment(employee.getDepartment());
-        existing.setSalary(employee.getSalary());
-        return repository.save(existing);
+    public EmployeeResponse update(Long id, EmployeeRequest request) {
+        Employee existing = repository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException(id));
+        copyRequest(request, existing);
+        return toResponse(repository.save(existing));
     }
 
     public void delete(Long id) {
-        repository.delete(findById(id));
+        repository.delete(repository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException(id)));
+    }
+
+    private void copyRequest(EmployeeRequest request, Employee employee) {
+        employee.setName(request.name());
+        employee.setEmail(request.email());
+        employee.setDepartment(request.department());
+        employee.setSalary(request.salary());
+    }
+
+    private EmployeeResponse toResponse(Employee employee) {
+        return new EmployeeResponse(
+                employee.getId(),
+                employee.getName(),
+                employee.getEmail(),
+                employee.getDepartment(),
+                employee.getSalary(),
+                employee.getCreatedAt());
     }
 }

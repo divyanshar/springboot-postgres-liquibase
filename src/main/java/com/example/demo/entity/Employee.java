@@ -1,11 +1,6 @@
 package com.example.demo.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -18,23 +13,15 @@ public class Employee {
     private Long id;
 
     @Column(nullable = false, length = 100)
-    @NotBlank
-    @Size(max = 100)
     private String name;
 
     @Column(nullable = false, unique = true, length = 150)
-    @NotBlank
-    @Email
-    @Size(max = 150)
     private String email;
 
     @Column(length = 100)
-    @Size(max = 100)
     private String department;
 
     @Column(precision = 12, scale = 2)
-    @PositiveOrZero
-    @Digits(integer = 10, fraction = 2)
     private BigDecimal salary;
 
     @Column(name = "created_at", nullable = false, updatable = false)

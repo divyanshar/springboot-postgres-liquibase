@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
-import com.example.demo.entity.Employee;
+import com.example.demo.dto.EmployeeRequest;
+import com.example.demo.dto.EmployeeResponse;
 import com.example.demo.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,24 +21,24 @@ public class EmployeeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Employee create(@Valid @RequestBody Employee employee) {
-        return service.save(employee);
+    public EmployeeResponse create(@Valid @RequestBody EmployeeRequest request) {
+        return service.save(request);
     }
 
     @GetMapping
-    public List<Employee> getAll() {
+    public List<EmployeeResponse> getAll() {
         return service.findAll();
     }
 
     @GetMapping("/{id}")
-    public Employee getById(@PathVariable Long id) {
+    public EmployeeResponse getById(@PathVariable Long id) {
         return service.findById(id);
     }
 
     @PutMapping("/{id}")
-    public Employee update(@PathVariable Long id,
-                           @Valid @RequestBody Employee employee) {
-        return service.update(id, employee);
+    public EmployeeResponse update(@PathVariable Long id,
+                                   @Valid @RequestBody EmployeeRequest request) {
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
