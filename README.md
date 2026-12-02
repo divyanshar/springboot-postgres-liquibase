@@ -40,6 +40,12 @@ To stop PostgreSQL while keeping its data, run `docker compose down`. To remove 
 
 Base URL: `http://localhost:8080/api/employees`
 
+### Explore the API with Swagger UI
+
+After starting the application, open [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html) to explore and try the documented endpoints in your browser. The generated OpenAPI JSON is available at [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs).
+
+Swagger UI documents the CRUD operations, request validation, response schemas, and pagination/sorting parameters. Use the **Try it out** button to send requests to the local application.
+
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/api/employees` | Create an employee |
