@@ -52,7 +52,7 @@ public class EmployeeController {
     }
 
     @GetMapping
-    @Operation(summary = "List employees", description = "Returns a page of employees with sorting.")
+    @Operation(summary = "List employees", description = "Returns a page of employees with optional department filtering and sorting.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Employee page returned",
                     content = @Content(schema = @Schema(implementation = EmployeePageResponse.class))),
@@ -68,7 +68,9 @@ public class EmployeeController {
             @RequestParam(defaultValue = "id") String sortBy,
             @Parameter(description = "Sort direction", example = "asc",
                     schema = @Schema(allowableValues = {"asc", "desc"}))
-            @RequestParam(defaultValue = "asc") String direction) {
+            @RequestParam(defaultValue = "asc") String direction,
+            @Parameter(description = "Filter by department (case-insensitive exact match)", example = "Engineering")
+            @RequestParam(required = false) String department) {
         if (page < 0) {
             throw new InvalidEmployeeQueryException("page must be zero or greater");
         }
@@ -87,9 +89,15 @@ public class EmployeeController {
         } catch (IllegalArgumentException exception) {
             throw new InvalidEmployeeQueryException("direction must be asc or desc");
         }
+        if (department != null) {
+            department = department.trim();
+            if (department.isEmpty()) {
+                throw new InvalidEmployeeQueryException("department must not be blank");
+            }
+        }
 
         Page<EmployeeResponse> results = service.findAll(
-                PageRequest.of(page, size, Sort.by(sortDirection, sortBy)));
+                PageRequest.of(page, size, Sort.by(sortDirection, sortBy)), department);
         return new EmployeePageResponse(
                 results.getContent(),
                 results.getNumber(),
