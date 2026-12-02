@@ -6,26 +6,35 @@ A hands-on learning project for building a CRUD REST API with Java 17, Spring Bo
 
 - JDK 17 or later
 - Maven
-- A running PostgreSQL server
+- Docker with Docker Compose
 
 ## Run locally
 
-1. Create a PostgreSQL database named `employee_db`.
-2. Set the database password in your environment. The URL and username have local defaults and can also be overridden:
+1. Set the PostgreSQL password in PowerShell. The username defaults to `postgres`; override it here if needed:
 
    ```powershell
-   $env:DB_URL = "jdbc:postgresql://localhost:5432/employee_db"
    $env:DB_USERNAME = "postgres"
    $env:DB_PASSWORD = "your-postgres-password"
    ```
 
-3. Start the application in that same terminal:
+2. Start PostgreSQL with Docker Compose:
+
+   ```powershell
+   docker compose up -d
+   docker compose ps
+   ```
+
+   Compose creates the `employee_db` database and stores PostgreSQL data in the persistent `postgres_data` volume. The application uses `localhost:5432` by default, so no database server installation is needed.
+
+3. Start the application in the same PowerShell window where you set `DB_PASSWORD`:
 
    ```powershell
    mvn spring-boot:run
    ```
 
 Liquibase runs the changelog configured in `src/main/resources/application.properties` and creates the `employee` table from `src/main/resources/db/changelog/changes/001-create-employee-table.yaml`. Hibernate is configured to validate the schema rather than create or update it. Database credentials are read from environment variables instead of being stored in the repository.
+
+To stop PostgreSQL while keeping its data, run `docker compose down`. To remove the container and its persisted database volume as well, run `docker compose down -v`.
 
 ## Employee API
 
