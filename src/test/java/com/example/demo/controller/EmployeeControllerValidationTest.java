@@ -19,6 +19,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -84,7 +85,7 @@ class EmployeeControllerValidationTest {
         EmployeeResponse employee = new EmployeeResponse(
                 7L, "John Doe", "john@example.com", "Engineering",
                 new BigDecimal("50000.00"), LocalDateTime.now());
-        when(employeeService.findAll(any(Pageable.class))).thenReturn(
+        when(employeeService.findAll(any(Pageable.class), isNull())).thenReturn(
                 new PageImpl<>(List.of(employee),
                         PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "name")), 5));
 
@@ -102,8 +103,27 @@ class EmployeeControllerValidationTest {
                 .andExpect(jsonPath("$.sortBy").value("name"))
                 .andExpect(jsonPath("$.direction").value("desc"));
 
-        verify(employeeService).findAll(eq(
-                PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "name"))));
+        verify(employeeService).findAll(
+                eq(PageRequest.of(1, 2, Sort.by(Sort.Direction.DESC, "name"))), isNull());
+    }
+
+    @Test
+    void listFiltersByDepartmentIgnoringCase() throws Exception {
+        EmployeeResponse employee = new EmployeeResponse(
+                7L, "John Doe", "john@example.com", "Engineering",
+                new BigDecimal("50000.00"), LocalDateTime.now());
+        when(employeeService.findAll(any(Pageable.class), eq("Engineering"))).thenReturn(
+                new PageImpl<>(List.of(employee),
+                        PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id")), 1));
+
+        mockMvc.perform(get("/api/employees").param("department", " Engineering "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].department").value("Engineering"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+
+        verify(employeeService).findAll(
+                eq(PageRequest.of(0, 20, Sort.by(Sort.Direction.ASC, "id"))),
+                eq("Engineering"));
     }
 
     @Test
@@ -125,6 +145,15 @@ class EmployeeControllerValidationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value(
                         "sortBy must be one of id, name, email, department, salary, createdAt"));
+
+        verifyNoInteractions(employeeService);
+    }
+
+    @Test
+    void listRejectsBlankDepartmentFilter() throws Exception {
+        mockMvc.perform(get("/api/employees").param("department", "  "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("department must not be blank"));
 
         verifyNoInteractions(employeeService);
     }

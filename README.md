@@ -79,8 +79,9 @@ The API returns `404 Not Found` when an employee ID does not exist. The email fi
 | `size` | `20` | Number of employees per page (1-100) |
 | `sortBy` | `id` | Sort field: `id`, `name`, `email`, `department`, `salary`, or `createdAt` |
 | `direction` | `asc` | Sort direction: `asc` or `desc` |
+| `department` | — | Optional case-insensitive exact department filter |
 
-For example, `GET /api/employees?page=0&size=10&sortBy=name&direction=asc` returns:
+For example, `GET /api/employees?page=0&size=10&sortBy=name&direction=asc&department=Engineering` returns employees in the Engineering department:
 
 ```json
 {
@@ -103,7 +104,7 @@ For example, `GET /api/employees?page=0&size=10&sortBy=name&direction=asc` retur
 }
 ```
 
-Invalid pagination and sorting parameters return `400 Bad Request` with an `error` message.
+Invalid pagination, sorting, or blank department parameters return `400 Bad Request` with an `error` message.
 
 ### Request validation
 

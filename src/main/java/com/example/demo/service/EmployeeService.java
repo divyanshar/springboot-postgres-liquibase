@@ -23,8 +23,11 @@ public class EmployeeService {
         return toResponse(repository.save(employee));
     }
 
-    public Page<EmployeeResponse> findAll(Pageable pageable) {
-        return repository.findAll(pageable).map(this::toResponse);
+    public Page<EmployeeResponse> findAll(Pageable pageable, String department) {
+        Page<Employee> employees = department == null
+                ? repository.findAll(pageable)
+                : repository.findAllByDepartmentIgnoreCase(department, pageable);
+        return employees.map(this::toResponse);
     }
 
     public EmployeeResponse findById(Long id) {
